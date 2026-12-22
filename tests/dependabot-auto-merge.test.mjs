@@ -153,7 +153,7 @@ test("rejected approval prevents merging", (t) => {
   assert.ok(!result.calls.some((args) => args[1] === "merge"));
 });
 
-test("failed merge cannot dispatch production CI", (t) => {
+test("failed merge cannot dispatch main CI", (t) => {
   const result = runWorkflow(t, { MOCK_MERGE_EXIT: "1" });
   assert.notEqual(result.status, 0);
   assert.ok(!result.calls.some((args) => args[0] === "workflow"));

@@ -72,5 +72,5 @@ jobs:
             -f event=APPROVE -f commit_id="$PR_HEAD_SHA" >/dev/null
           gh pr merge "$PR_URL" --rebase --match-head-commit "$PR_HEAD_SHA"
 
-          # GITHUB_TOKEN merges do not emit push workflows; dispatch main CI for deployment.
+          # GITHUB_TOKEN merges do not emit push workflows; run the checks on main explicitly.
           gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
