@@ -2,7 +2,7 @@
 
 A personal contact manager web application built using the LAMP stack.
 
-The hosted demo has been retired. [Run Contact Manager locally](#getting-started) or browse the [API documentation](https://app.swaggerhub.com/apis-docs/poosd-2bf/contact-manager-api).
+The hosted demo has been retired. [Run Contact Manager locally](#getting-started) or view the [OpenAPI definition](openapi.yaml).
 
 <details>
 <summary>Login screenshots</summary>
@@ -199,7 +199,7 @@ cannot pass the checks.
 
 ```text
 contact-manager/
-├── .github/workflows/   # CI and API documentation
+├── .github/workflows/   # CI and dependency updates
 ├── assets/css/          # Tailwind source styles
 ├── bin/                 # Database migration runner
 ├── config/              # Application, database, and Twig configuration
