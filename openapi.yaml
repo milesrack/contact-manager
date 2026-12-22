@@ -6,8 +6,8 @@ info:
   description: API for managing user contacts.
 
 servers:
-  - url: https://contact-manager.poosd.dev
-    description: Live application
+  - url: http://localhost
+    description: Local development
 
 paths:
   /api/auth/register:

@@ -91,11 +91,8 @@ protections still apply. This is the exception to the teammate review requiremen
 above. Major updates, GitHub Actions updates and changes to other files require
 manual review. GitHub Actions version updates are grouped monthly.
 
-After an automated merge, the workflow explicitly dispatches CI on `main` so the
-normal deployment runs. CI calls the deployment workflow directly after successful
-quality checks on `main`. GitHub suppresses push-triggered workflows for merges
-made with `GITHUB_TOKEN`. The production environment permits only the `main`
-branch.
+After an automated merge, the workflow dispatches CI on `main` because merges
+made with `GITHUB_TOKEN` do not trigger push workflows.
 
 Composer resolves dependencies against PHP 8.3 through `config.platform.php`.
 Update that target only when the documented and deployed PHP runtime is upgraded;

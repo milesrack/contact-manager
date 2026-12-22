@@ -2,10 +2,15 @@
 
 A personal contact manager web application built using the LAMP stack.
 
-## Live Links
+The hosted demo has been retired. [Run Contact Manager locally](#getting-started) or browse the [API documentation](https://app.swaggerhub.com/apis-docs/poosd-2bf/contact-manager-api).
 
-- **Live application**: [https://contact-manager.poosd.dev](https://contact-manager.poosd.dev)
-- **SwaggerHub API Documentation:** [https://app.swaggerhub.com/apis-docs/poosd-2bf/contact-manager-api](https://app.swaggerhub.com/apis-docs/poosd-2bf/contact-manager-api)
+<details>
+<summary>Login screenshots</summary>
+
+<img src=".github/assets/login-desktop.png" alt="Desktop login form" width="74%">
+<img src=".github/assets/login-mobile.png" alt="Mobile login form" width="21%">
+
+</details>
 
 ## Features
 
@@ -129,14 +134,13 @@ sudo systemctl restart apache2
 
 Navigate to [http://localhost](http://localhost).
 
-## Production Deployment
+## Former production deployment
 
-Contact Manager owns `contact-manager.poosd.dev`. The apex domain `poosd.dev`
-and the other subdomains belong to separate applications on the shared server.
-Do not add them as aliases to Contact Manager's virtual hosts.
+The [deployment workflow](deploy/deploy.yml) is kept for reference. CI no longer calls it.
+The following settings describe the former shared VPS. Substitute your own domain
+and credentials if you adapt this configuration.
 
-GitHub Actions deploys successful `main` CI builds using the `production`
-environment. Configure these environment variables:
+The workflow used these GitHub `production` environment variables:
 
 | Variable             | Value                                              |
 | -------------------- | -------------------------------------------------- |
@@ -145,7 +149,6 @@ environment. Configure these environment variables:
 | `DEPLOY_KNOWN_HOSTS` | The server's verified SSH host key (`known_hosts`) |
 
 Store the deploy user's private key in the `DEPLOY_SSH_KEY` environment secret.
-The repository website should be `https://contact-manager.poosd.dev`.
 
 Releases live in `/var/www/contact-manager/releases/<commit-sha>`;
 `/var/www/contact-manager/current` points to the active release. Keep the runtime
@@ -196,7 +199,7 @@ cannot pass the checks.
 
 ```text
 contact-manager/
-├── .github/workflows/   # CI and deployment
+├── .github/workflows/   # CI and API documentation
 ├── assets/css/          # Tailwind source styles
 ├── bin/                 # Database migration runner
 ├── config/              # Application, database, and Twig configuration
