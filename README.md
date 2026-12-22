@@ -2,22 +2,39 @@
 
 A personal contact manager web application built using the LAMP stack.
 
-The hosted demo has been retired. [Run Contact Manager locally](#getting-started) or view the [OpenAPI definition](openapi.yaml).
-
-<details>
-<summary>Login screenshots</summary>
-
-<img src=".github/assets/login-desktop.png" alt="Desktop login form" width="74%">
-<img src=".github/assets/login-mobile.png" alt="Mobile login form" width="21%">
-
-</details>
-
 ## Features
 
 - Register, sign in, and sign out with session-based authentication.
 - Add, edit, and delete contacts in your own contact list.
 - Search by partial matches on first name, last name, company, email, or phone number.
 - Load more results when a search spans multiple pages.
+
+## Screenshots
+
+<details>
+<summary>Desktop</summary>
+
+<img src=".github/assets/desktop/contacts.png" alt="Contact list" width="100%">
+<img src=".github/assets/desktop/search.png" alt="Search results by company" width="100%">
+<img src=".github/assets/desktop/add.png" alt="Add a contact" width="100%">
+<img src=".github/assets/desktop/edit.png" alt="Edit a phone number" width="100%">
+<img src=".github/assets/desktop/delete.png" alt="Confirm deletion of a contact" width="100%">
+<img src=".github/assets/desktop/login.png" alt="Log in" width="100%">
+
+</details>
+
+<details>
+<summary>Mobile</summary>
+
+<img src=".github/assets/mobile/contacts.png" alt="Contact list" width="32%">
+<img src=".github/assets/mobile/search.png" alt="Search results by company" width="32%">
+<img src=".github/assets/mobile/add.png" alt="Add a contact" width="32%">
+
+<img src=".github/assets/mobile/edit.png" alt="Edit a phone number" width="32%">
+<img src=".github/assets/mobile/delete.png" alt="Confirm deletion of a contact" width="32%">
+<img src=".github/assets/mobile/login.png" alt="Log in" width="32%">
+
+</details>
 
 ## Tech Stack
 
@@ -134,13 +151,27 @@ sudo systemctl restart apache2
 
 Navigate to [http://localhost](http://localhost).
 
-## Former production deployment
+## API
 
-The [deployment workflow](deploy/deploy.yml) is kept for reference. CI no longer calls it.
-The following settings describe the former shared VPS. Substitute your own domain
-and credentials if you adapt this configuration.
+[OpenAPI definition](openapi.yaml)
 
-The workflow used these GitHub `production` environment variables:
+## Production Deployment
+
+Replace `contact-manager.poosd.dev` with your domain in the [Apache configuration](deploy/apache/)
+and the commands below.
+
+To deploy through GitHub Actions, copy [deploy.yml](deploy/deploy.yml) to
+`.github/workflows/` and add the following job under `jobs` in [ci.yml](.github/workflows/ci.yml):
+
+```yaml
+deploy:
+  needs: quality
+  if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+  uses: ./.github/workflows/deploy.yml
+  secrets: inherit
+```
+
+Configure the following variables in the GitHub `production` environment:
 
 | Variable             | Value                                              |
 | -------------------- | -------------------------------------------------- |
@@ -150,11 +181,12 @@ The workflow used these GitHub `production` environment variables:
 
 Store the deploy user's private key in the `DEPLOY_SSH_KEY` environment secret.
 
-Releases live in `/var/www/contact-manager/releases/<commit-sha>`;
-`/var/www/contact-manager/current` points to the active release. Keep the runtime
-environment in `/var/www/contact-manager/shared/.env` with
-`APP_ENV=production` and `APP_URL=https://contact-manager.poosd.dev`. Keep database
-credentials out of Git. The deploy user also needs read access to
+The workflow uploads each release to `/var/www/contact-manager/releases/<commit-sha>`,
+runs the database migrations, and updates the `/var/www/contact-manager/current`
+symlink once the migrations succeed.
+
+Set `APP_ENV=production` and `APP_URL=https://contact-manager.poosd.dev` in
+`/var/www/contact-manager/shared/.env`, and give the deploy user read access to
 `/etc/contact-manager/migration.env` for database migrations.
 
 ### Apache and TLS
@@ -184,16 +216,9 @@ sudo systemctl reload apache2
 sudo certbot renew --cert-name contact-manager.poosd.dev --dry-run
 ```
 
-When migrating an existing installation, disable its previous Contact Manager
-virtual hosts before reloading so each hostname has only one enabled HTTP and
-HTTPS virtual host. Keep the other applications' sites and certificates enabled.
-Apache configuration changes require these administrator steps; the deployment
-workflow uploads application releases only.
-
-Deployment verification requires `/login` to return the Contact Manager login
-page with HTTP 200 and `/api/contacts` to return the unauthenticated JSON error
-with HTTP 401. It does not follow redirects, so a redirect to another application
-cannot pass the checks.
+To verify the deployment, the workflow requests both endpoints without following
+redirects, checking that `/login` returns the login page with HTTP 200 and that
+`/api/contacts` returns HTTP 401 for an unauthenticated request.
 
 ## Project Structure
 
